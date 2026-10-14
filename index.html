@@ -732,7 +732,7 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
 
   <div class="top-bar">
       <div class="brand-block">
-        <h3 id="mainHeader">Sadhana <span class="brand-group">Surabhikunj &middot; VOICE</span></h3>
+        <h3 id="mainHeader">Sadhana <span class="brand-group"></span></h3>
       </div>
       <button class="theme-btn" onclick="toggleTheme()" id="themeIcon" aria-label="Toggle day/night theme">🌙</button>
   </div>
@@ -942,10 +942,12 @@ YS `;
     const mm = String(now.getMinutes()).padStart(2, '0');
     document.getElementById('tbInput').value = `${hh}:${mm}`;*/
     // Check Dark Mode
-    if(localStorage.getItem('darkMode') === 'true') {
-        document.body.classList.add('dark-mode');
-        document.getElementById('themeIcon').innerText = "☀️";
-    }
+    // Dark Mode ON by default, but remember user's preference
+const savedTheme = localStorage.getItem('darkMode');
+const isDark = savedTheme === null || savedTheme === 'true';
+
+document.body.classList.toggle('dark-mode', isDark);
+document.getElementById('themeIcon').innerText = isDark ? "☀️" : "🌙";
 
     // Auto Login
     const savedUser = localStorage.getItem('sadhanaUser');
