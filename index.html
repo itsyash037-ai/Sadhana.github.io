@@ -682,8 +682,8 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
   transition:var(--transition);
 }
 .modal-actions button:hover{ transform:translateY(-1px); }
-#saveTemplateBtn{ background:linear-gradient(135deg,#3f5233,#6f8a5a); }
-#cancelTemplateBtn{ background:#8a7f6c; }
+#saveTemplateBtn, #saveCustomFieldBtn, #saveLayoutBtn{ background:linear-gradient(135deg,#3f5233,#6f8a5a); }
+#cancelTemplateBtn, #cancelCustomFieldBtn, #cancelLayoutBtn{ background:#8a7f6c; }
 
 .reset-row{ text-align:center; margin-top:10px; }
 .reset-link{
@@ -692,6 +692,73 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
   cursor:pointer;
   text-decoration:underline;
 }
+
+/*=====================================================
+            CUSTOM FIELD BUILDER
+=====================================================*/
+.custom-field-action{ margin:14px 0 22px; }
+.custom-field-card label{ text-transform:none; letter-spacing:.4px; font-size:11px; }
+.custom-field-card input, .custom-field-card select{ font-size:16px; }
+.custom-modal-content{
+  height:auto;
+  max-height:90vh;
+  overflow-y:auto;
+  gap:0;
+}
+.custom-modal-content h3{ margin-bottom:6px; }
+.custom-modal-content > p{ line-height:1.5; }
+.custom-modal-content .modal-field{ margin:10px 0 16px; }
+.custom-modal-content .modal-field input,
+.custom-modal-content .modal-field select{ margin-top:7px; }
+.custom-field-help{ font-size:11px; color:var(--text-soft); line-height:1.5; margin-top:6px; }
+
+/*=====================================================
+            COMPACT CUSTOMIZATION ACTIONS + LAYOUT EDITOR
+=====================================================*/
+#layoutSections{ display:flex; flex-direction:column; }
+.layout-section{ min-width:0; }
+.compact-actions{
+  display:flex; align-items:flex-start; justify-content:center; gap:28px;
+  margin:20px 0 24px; padding:8px 0 2px;
+}
+.quick-action{ display:flex; flex-direction:column; align-items:center; gap:6px; min-width:64px; }
+.round-action{
+  width:50px; height:50px; border-radius:50%; display:flex; align-items:center;
+  justify-content:center; border:1px solid var(--border); background:var(--surface);
+  color:var(--primary); box-shadow:var(--shadow-sm); cursor:pointer;
+  font-size:22px; font-weight:600; transition:var(--transition);
+}
+.round-action:hover{ transform:translateY(-2px); border-color:var(--primary); }
+.round-action:active{ transform:scale(.95); }
+.round-action:focus-visible{ outline:2px solid var(--primary); outline-offset:3px; }
+.quick-action-label{ font-size:10px; font-weight:600; letter-spacing:.2px; color:var(--text-soft); text-align:center; }
+.layout-modal-content{ max-width:480px; height:86vh; gap:0; }
+.layout-modal-content h3{ margin-bottom:5px; }
+.layout-modal-content > p{ line-height:1.5; }
+.layout-list{ display:flex; flex-direction:column; gap:8px; margin:4px 0 16px; overflow-y:auto; max-height:30vh; min-height:0; }
+.layout-row{
+  display:flex; align-items:center; gap:10px; padding:10px 9px;
+  border:1px solid var(--border); border-radius:14px; background:var(--surface);
+}
+.layout-row.dragging{ opacity:.45; border-color:var(--primary); }
+.layout-drag-handle{ color:var(--text-soft); font-size:17px; cursor:grab; user-select:none; padding:4px; }
+.layout-row-name{ flex:1; font-size:13px; font-weight:600; }
+.layout-order-actions{ display:flex; gap:5px; }
+.layout-order-btn{
+  width:30px; height:30px; border-radius:9px; border:1px solid var(--border);
+  background:var(--card); color:var(--text); cursor:pointer; font-size:15px;
+}
+.layout-order-btn:disabled{ opacity:.28; cursor:default; }
+.layout-subheading{ font-size:11px; font-weight:700; color:var(--primary); letter-spacing:1.2px; text-transform:uppercase; margin:3px 0 8px; }
+.layout-custom-fields-list{ display:flex; flex-direction:column; gap:8px; margin-bottom:12px; overflow-y:auto; max-height:25vh; min-height:0; }
+.layout-custom-field-row{ display:flex; align-items:center; gap:10px; border:1px solid var(--border); background:var(--surface); border-radius:12px; padding:10px 11px; }
+.layout-custom-field-copy{ min-width:0; flex:1; }
+.layout-custom-field-name{ font-size:12px; font-weight:600; overflow-wrap:anywhere; }
+.layout-custom-field-variable{ font-size:10px; color:var(--text-soft); margin-top:3px; font-family:monospace; }
+.delete-custom-field-btn{ border:1px solid rgba(162,84,60,.35); color:var(--danger); background:transparent; border-radius:10px; padding:7px 10px; font-size:11px; font-weight:600; cursor:pointer; }
+.layout-empty{ color:var(--text-soft); font-size:12px; padding:10px 2px; }
+.layout-modal-content .modal-actions{ margin-top:auto; }
+@media (max-width:360px){ .compact-actions{ gap:16px; } .round-action{ width:46px; height:46px; } }
 
 /*=====================================================
             RESPONSIVE
@@ -755,91 +822,117 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
 
     <div class="field-card full-card">
       <label>Date</label>
-      <input type="date" id="dateInput" onchange="updatePreview()">
+      <input type="date" id="dateInput" onchange="handleEntryDateChange()">
     </div>
 
-    <div class="section-title first">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
-      <span>Schedule</span>
-      <span class="line"></span>
-    </div>
-    <div class="grid-2">
-        <div class="field-card"><label>To Bed</label><input type="time" id="tbInput" onchange="updatePreview()" required></div>
-        <div class="field-card"><label>Wake Up</label><input type="time" id="wuInput" onchange="updatePreview()" required></div>
-    </div>
-    <div class="grid-2">
-        <div class="field-card"><label>Day Rest (min)</label><input type="number" id="drInput" value="0" oninput="updatePreview()" required></div>
-        <div class="field-card"><label>THRT (Time)</label><input type="time" id="thrtInput" onchange="updatePreview()"></div>
-    </div>
-    <div class="field-card full-card">
-      <label>Time Wasted (min)</label>
-      <input type="number" id="wastedInput" value="0" oninput="updatePreview()">
-    </div>
-
-    <div class="section-title">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 5 6 5 9a5 5 0 0 1-10 0c0-3 2-6 5-9z"/></svg>
-      <span>Sadhana</span>
-      <span class="line"></span>
-    </div>
-    <div class="grid-2">
-        <div class="field-card"><label>Japa Completion</label><input type="time" id="japaInput" onchange="updatePreview()" required></div>
-        <div class="field-card"><label>Rounds</label><input type="number" id="roundsInput" placeholder="16" oninput="updatePreview()"></div>
-    </div>
-    <div class="grid-2">
-        <div class="field-card"><label>Reading (min)</label><input type="number" id="readInput" value="0" oninput="updatePreview()" required></div>
-        <div class="field-card"><label>Hearing (min)</label><input type="number" id="hearInput" value="0" oninput="updatePreview()" required></div>
-    </div>
-
-    <div id="studentFields" class="hidden">
-        <div class="section-title">
-          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 12v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>
-          <span>Student Seva</span>
+    <div id="layoutSections">
+      <div class="layout-section" data-layout-section="schedule" data-layout-label="Schedule">
+        <div class="section-title first">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></svg>
+          <span>Schedule</span>
           <span class="line"></span>
         </div>
-        <div class="toggle-row">
-            <span class="toggle-label">Morning Class (MC)</span>
-            <label class="switch"><input type="checkbox" id="mcInput" onchange="updatePreview()" checked><span class="slider"></span></label>
+        <div class="grid-2">
+            <div class="field-card"><label>To Bed</label><input type="time" id="tbInput" onchange="updatePreview()" required></div>
+            <div class="field-card"><label>Wake Up</label><input type="time" id="wuInput" onchange="updatePreview()" required></div>
         </div>
-        <div class="toggle-row">
-            <span class="toggle-label">Mangala Arti (MA)</span>
-            <label class="switch"><input type="checkbox" id="maInput" onchange="updatePreview()" checked><span class="slider"></span></label>
+        <div class="grid-2">
+            <div class="field-card"><label>Day Rest (min)</label><input type="number" id="drInput" value="0" oninput="updatePreview()" required></div>
+            <div class="field-card"><label>THRT (Time)</label><input type="time" id="thrtInput" onchange="updatePreview()"></div>
         </div>
-        <div class="toggle-row">
-            <span class="toggle-label">Personal Cleanliness</span>
-            <label class="switch"><input type="checkbox" id="roomCleanInput" onchange="updatePreview()" checked><span class="slider"></span></label>
+        <div class="field-card full-card">
+          <label>Time Wasted (min)</label>
+          <input type="number" id="wastedInput" value="0" oninput="updatePreview()">
         </div>
-        <div class="study-card">
-          <label>Studies (hr)</label>
-          <input type="number" id="studyInput" placeholder="e.g. 2.5" oninput="updatePreview()" required>
+      </div>
+
+      <div class="layout-section" data-layout-section="sadhana" data-layout-label="Sadhana">
+        <div class="section-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3c3 3 5 6 5 9a5 5 0 0 1-10 0c0-3 2-6 5-9z"/></svg>
+          <span>Sadhana</span>
+          <span class="line"></span>
         </div>
+        <div class="grid-2">
+            <div class="field-card"><label>Japa Completion</label><input type="time" id="japaInput" onchange="updatePreview()" required></div>
+            <div class="field-card"><label>Rounds</label><input type="number" id="roundsInput" placeholder="16" oninput="updatePreview()"></div>
+        </div>
+        <div class="grid-2">
+            <div class="field-card"><label>Reading (min)</label><input type="number" id="readInput" value="0" oninput="updatePreview()" required></div>
+            <div class="field-card"><label>Hearing (min)</label><input type="number" id="hearInput" value="0" oninput="updatePreview()" required></div>
+        </div>
+      </div>
+
+      <div id="studentFields" class="hidden layout-section" data-layout-section="student-seva" data-layout-label="Student Seva">
+          <div class="section-title">
+            <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9l9-5 9 5-9 5-9-5z"/><path d="M7 12v5c0 1.5 2.2 3 5 3s5-1.5 5-3v-5"/></svg>
+            <span>Student Seva</span>
+            <span class="line"></span>
+          </div>
+          <div class="toggle-row">
+              <span class="toggle-label">Morning Class (MC)</span>
+              <label class="switch"><input type="checkbox" id="mcInput" onchange="updatePreview()" checked><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+              <span class="toggle-label">Mangala Arti (MA)</span>
+              <label class="switch"><input type="checkbox" id="maInput" onchange="updatePreview()" checked><span class="slider"></span></label>
+          </div>
+          <div class="toggle-row">
+              <span class="toggle-label">Personal Cleanliness</span>
+              <label class="switch"><input type="checkbox" id="roomCleanInput" onchange="updatePreview()" checked><span class="slider"></span></label>
+          </div>
+          <div class="study-card">
+            <label>Studies (hr)</label>
+            <input type="number" id="studyInput" placeholder="e.g. 2.5" oninput="updatePreview()" required>
+          </div>
+      </div>
+
+      <div class="layout-section" data-layout-section="cleanliness-seva" data-layout-label="Cleanliness Seva">
+        <div class="section-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/></svg>
+          <span>Cleanliness Seva</span>
+          <span class="line"></span>
+        </div>
+        <div class="select-card">
+          <label>Cleanliness Service Status</label>
+          <select id="cleanSevaInput" onchange="updatePreview()">
+              <option value="N">Not Done</option>
+              <option value="Y">Done</option>
+              <option value="NA">Not Alloted</option>
+          </select>
+        </div>
+      </div>
+
+      <div class="layout-section" data-layout-section="reflections" data-layout-label="Reflections">
+        <div class="section-title">
+          <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c6-2 9-6 9-11a5 5 0 0 0-9-3 5 5 0 0 0-9 3c0 5 3 9 9 11z"/></svg>
+          <span>Reflections</span>
+          <span class="line"></span>
+        </div>
+        <div class="field-card full-card">
+          <label>Reading Book</label>
+          <input type="text" id="booksInput" placeholder="e.g. Journey Home" oninput="updatePreview()">
+        </div>
+        <div class="full-card">
+          <label>Reflections</label>
+          <textarea id="reflectionsInput" placeholder="1. ..." oninput="updatePreview()"></textarea>
+        </div>
+        <div id="customFieldsContainer"></div>
+      </div>
     </div>
 
-    <div class="section-title">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 4h16v16H4z"/><path d="M4 9h16"/></svg>
-      <span>Cleanliness Seva</span>
-      <span class="line"></span>
-    </div>
-    <div class="select-card">
-      <label>Cleanliness Service Status</label>
-      <select id="cleanSevaInput" onchange="updatePreview()">
-          <option value="N">Not Done</option>
-          <option value="Y">Done</option>
-          <option value="NA">Not Alloted</option>
-      </select>
-    </div>
-
-    <div class="section-title">
-      <svg class="icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 20c6-2 9-6 9-11a5 5 0 0 0-9-3 5 5 0 0 0-9 3c0 5 3 9 9 11z"/></svg>
-      <span>Reflections</span>
-      <span class="line"></span>
-    </div>
-    <div class="field-card full-card">
-      <label>Reading Book</label>
-      <input type="text" id="booksInput" placeholder="e.g. Journey Home" oninput="updatePreview()">
-    </div>
-    <div class="full-card">
-      <label>Reflections</label>
-      <textarea id="reflectionsInput" placeholder="1. ..." oninput="updatePreview()"></textarea>
+    <div class="compact-actions" aria-label="App customization">
+      <div class="quick-action">
+        <button class="round-action" type="button" onclick="openLayoutEditor()" aria-label="Edit layout" title="Edit layout"><span aria-hidden="true">↕</span></button>
+        <span class="quick-action-label">Layout</span>
+      </div>
+      <div class="quick-action">
+        <button class="round-action" type="button" onclick="openEditor()" aria-label="Edit message template" title="Edit message template"><span aria-hidden="true">✎</span></button>
+        <span class="quick-action-label">Template</span>
+      </div>
+      <div class="quick-action">
+        <button class="round-action" type="button" onclick="openCustomFieldModal()" aria-label="Add a new field" title="Add a new field"><span aria-hidden="true">＋</span></button>
+        <span class="quick-action-label">Add field</span>
+      </div>
     </div>
 
     <div class="section-title preview-title">
@@ -849,7 +942,6 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
         </span>
         <div class="preview-actions">
             <button class="copy-btn" id="copyBtn" onclick="copyPreview()">📋 Copy</button>
-            <button class="edit-btn" onclick="openEditor()">✎ Edit</button>
         </div>
     </div>
     <div id="msgPreview" class="preview-box"></div>
@@ -876,26 +968,27 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
 
 </div>
 
+<div id="layoutModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="layoutModalTitle">
+  <div class="modal-content layout-modal-content">
+    <h3 id="layoutModalTitle">Customize Layout</h3>
+    <p>Drag sections to reorder them, or use the arrows. Save your arrangement on this device.</p>
+    <div id="layoutSectionList" class="layout-list"></div>
+    <div class="layout-subheading">Custom fields</div>
+    <p>Delete fields you added by mistake. Built-in fields cannot be deleted.</p>
+    <div id="layoutCustomFieldsList" class="layout-custom-fields-list"></div>
+    <div class="modal-actions">
+      <button id="saveLayoutBtn" type="button" onclick="saveLayout()">Save Layout</button>
+      <button id="cancelLayoutBtn" type="button" onclick="closeLayoutEditor()">Cancel</button>
+    </div>
+    <div class="reset-row"><span onclick="resetLayout()" class="reset-link">Reset Layout</span></div>
+  </div>
+</div>
+
 <div id="editorModal" class="modal">
     <div class="modal-content">
         <h3>Edit Format</h3>
         <p>Tap variables to add them.</p>
-        <div class="chip-container">
-            <div class="chip" onclick="insertVar('{date}')">Date</div>
-            <div class="chip" onclick="insertVar('{tb}')">Bed</div>
-            <div class="chip" onclick="insertVar('{wu}')">Wake</div>
-            <div class="chip" onclick="insertVar('{thrt}')">THRT</div>
-            <div class="chip" onclick="insertVar('{japa}')">Japa</div>
-            <div class="chip" onclick="insertVar('{rounds}')">Rounds</div>
-            <div class="chip" onclick="insertVar('{read}')">Read</div>
-            <div class="chip" onclick="insertVar('{hear}')">Hear</div>
-            <div class="chip" onclick="insertVar('{study}')">Study</div>
-            <div class="chip" onclick="insertVar('{wasted}')">Wasted</div>
-            <div class="chip" onclick="insertVar('{mc}')">MC</div>
-            <div class="chip" onclick="insertVar('{ma}')">MA</div>
-            <div class="chip" onclick="insertVar('{clean}')">Room</div>
-            <div class="chip" onclick="insertVar('{seva}')">Seva</div>
-        </div>
+        <div class="chip-container" id="templateVariableChips"></div>
         <textarea id="templateEditor"></textarea>
         <div class="modal-actions">
             <button id="saveTemplateBtn" onclick="saveTemplate()">Save</button>
@@ -905,6 +998,30 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
             <span onclick="resetTemplate()" class="reset-link">Reset to Default</span>
         </div>
     </div>
+</div>
+
+<div id="customFieldModal" class="modal" role="dialog" aria-modal="true" aria-labelledby="customFieldModalTitle">
+  <div class="modal-content custom-modal-content">
+    <h3 id="customFieldModalTitle">Add New Field</h3>
+    <p>Create a field that stays on this device and appears in your message template.</p>
+    <div class="modal-field">
+      <label for="customFieldName">Field Name</label>
+      <input type="text" id="customFieldName" maxlength="50" placeholder="e.g. Exercise (min)" autocomplete="off">
+      <div class="custom-field-help">A variable such as <code>{exercise_min}</code> will be generated automatically from this name.</div>
+    </div>
+    <div class="modal-field">
+      <label for="customFieldType">Entry Type</label>
+      <select id="customFieldType">
+        <option value="text">Text</option>
+        <option value="number">Number</option>
+        <option value="choice">Choice (Y / N)</option>
+      </select>
+    </div>
+    <div class="modal-actions">
+      <button id="saveCustomFieldBtn" type="button" onclick="saveCustomField()">Add Field</button>
+      <button id="cancelCustomFieldBtn" type="button" onclick="closeCustomFieldModal()">Cancel</button>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -931,41 +1048,51 @@ Books : - {books}
 YS `;
 
   let currentUser = {};
+  let customFields = [];
+  let restoringDailyDraft = true;
+  let activeDraftDate = '';
+  let pendingLayoutOrder = [];
+  const CUSTOM_FIELDS_KEY = 'sadhanaCustomFields';
+  const LAYOUT_STORAGE_KEY = 'sadhanaLayoutOrder';
+  const DAILY_DRAFT_PREFIX = 'sadhanaDailyDraft:';
+  const DEFAULT_LAYOUT_ORDER = ['schedule', 'sadhana', 'student-seva', 'cleanliness-seva', 'reflections'];
+  const RESERVED_VARIABLES = new Set([
+    'date', 'tb', 'wu', 'thrt', 'japa', 'rounds', 'dr', 'wasted', 'read', 'hear',
+    'study', 'books', 'mc', 'ma', 'clean', 'reflections', 'name', 'seva'
+  ]);
 
   // --- INIT ---
   window.onload = function() {
-    document.getElementById('dateInput').valueAsDate = new Date();
-    // Auto-set To Bed time to Current Time + 5 mins
-    /*const now = new Date();
-    now.setMinutes(now.getMinutes() + 5);
-    const hh = String(now.getHours()).padStart(2, '0');
-    const mm = String(now.getMinutes()).padStart(2, '0');
-    document.getElementById('tbInput').value = `${hh}:${mm}`;*/
-    // Check Dark Mode
-    // Dark Mode ON by default, but remember user's preference
-const savedTheme = localStorage.getItem('darkMode');
-const isDark = savedTheme === null || savedTheme === 'true';
+    const today = getLocalDateString();
+    document.getElementById('dateInput').value = today;
+    activeDraftDate = today;
 
-document.body.classList.toggle('dark-mode', isDark);
-document.getElementById('themeIcon').innerText = isDark ? "☀️" : "🌙";
+    // Dark mode preference.
+    const savedTheme = localStorage.getItem('darkMode');
+    const isDark = savedTheme === null || savedTheme === 'true';
+    document.body.classList.toggle('dark-mode', isDark);
+    document.getElementById('themeIcon').innerText = isDark ? "☀️" : "🌙";
 
-    // Auto Login
+    // Auto login.
     const savedUser = localStorage.getItem('sadhanaUser');
     if (savedUser) {
+      try {
         currentUser = JSON.parse(savedUser);
         loadForm(currentUser);
+      } catch (error) {
+        localStorage.removeItem('sadhanaUser');
+      }
     }
-    
-    // Restore Saved Fields
+
+    // Keep global contact/settings, but daily answers are restored by date below.
     const savedPhone = localStorage.getItem('sadhanaPhone');
-    if(savedPhone) document.getElementById('phoneInput').value = savedPhone;
+    if (savedPhone) document.getElementById('phoneInput').value = savedPhone;
 
-    const savedRounds = localStorage.getItem('sadhanaRounds');
-    if(savedRounds) document.getElementById('roundsInput').value = savedRounds;
-
-    const savedBooks = localStorage.getItem('sadhanaBooks');
-    if(savedBooks) document.getElementById('booksInput').value = savedBooks;
-
+    loadCustomFields();
+    applySavedLayout();
+    renderTemplateVariableChips();
+    restoreDailyDraft(today);
+    restoringDailyDraft = false;
     updatePreview();
   };
 
@@ -1040,7 +1167,243 @@ document.getElementById('themeIcon').innerText = isDark ? "☀️" : "🌙";
     return `${d.getDate()}/${d.getMonth()+1}/${d.getFullYear()}`;
   }
 
-  function getTemplate() { return localStorage.getItem('msgTemplate') || DEFAULT_TEMPLATE; }
+  function getCustomFieldLine(field) {
+    return `${field.name}: {${field.variable}}`;
+  }
+
+  function buildDefaultTemplate() {
+    if (!customFields.length) return DEFAULT_TEMPLATE;
+    const customLines = customFields.map(getCustomFieldLine).join('\n');
+    // Put custom fields before the closing sign-off in the default message.
+    return DEFAULT_TEMPLATE.replace(/\nYS\s*$/, `\n${customLines}\n\nYS `);
+  }
+
+  function getTemplate() {
+    return localStorage.getItem('msgTemplate') || buildDefaultTemplate();
+  }
+
+  function loadCustomFields() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(CUSTOM_FIELDS_KEY) || '[]');
+      customFields = Array.isArray(saved) ? saved.filter(field =>
+        field && typeof field.id === 'string' && typeof field.name === 'string' &&
+        typeof field.variable === 'string' && ['text', 'number', 'choice'].includes(field.type)
+      ) : [];
+    } catch (error) {
+      customFields = [];
+    }
+    renderCustomFields();
+  }
+
+  function saveCustomFields() {
+    localStorage.setItem(CUSTOM_FIELDS_KEY, JSON.stringify(customFields));
+  }
+
+  function renderCustomFields() {
+    const container = document.getElementById('customFieldsContainer');
+    if (!container) return;
+    const existingValues = {};
+    container.querySelectorAll('[data-custom-variable]').forEach(input => {
+      existingValues[input.id] = input.tagName === 'INPUT' && input.type === 'checkbox' ? input.checked : input.value;
+    });
+    container.replaceChildren();
+
+    customFields.forEach(field => {
+      const card = document.createElement('div');
+      card.className = 'field-card full-card custom-field-card';
+
+      const label = document.createElement('label');
+      const inputId = `customField_${field.id}`;
+      label.htmlFor = inputId;
+      label.textContent = field.name;
+      card.appendChild(label);
+
+      let input;
+      if (field.type === 'choice') {
+        input = document.createElement('select');
+        const prompt = document.createElement('option');
+        prompt.value = '';
+        prompt.textContent = 'Select Y or N';
+        input.appendChild(prompt);
+        ['Y', 'N'].forEach(value => {
+          const option = document.createElement('option');
+          option.value = value;
+          option.textContent = value;
+          input.appendChild(option);
+        });
+      } else {
+        input = document.createElement('input');
+        input.type = field.type;
+        input.placeholder = field.type === 'number' ? 'Enter a number' : `Enter ${field.name}`;
+        if (field.type === 'number') input.step = 'any';
+      }
+      input.id = inputId;
+      input.dataset.customVariable = field.variable;
+      if (Object.prototype.hasOwnProperty.call(existingValues, inputId)) input.value = existingValues[inputId];
+      input.addEventListener('input', updatePreview);
+      input.addEventListener('change', updatePreview);
+      card.appendChild(input);
+      container.appendChild(card);
+    });
+  }
+
+  function makeVariableName(name) {
+    let base = name.toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
+      .replace(/[^a-z0-9]+/g, '_').replace(/^_+|_+$/g, '');
+    if (!base) return '';
+    if (/^[0-9]/.test(base)) base = `field_${base}`;
+
+    const used = new Set([...RESERVED_VARIABLES, ...customFields.map(field => field.variable)]);
+    let variable = base;
+    let suffix = 2;
+    while (used.has(variable)) {
+      variable = `${base}_${suffix}`;
+      suffix += 1;
+    }
+    return variable;
+  }
+
+  function openCustomFieldModal() {
+    document.getElementById('customFieldName').value = '';
+    document.getElementById('customFieldType').value = 'text';
+    document.getElementById('customFieldModal').style.display = 'flex';
+    setTimeout(() => document.getElementById('customFieldName').focus(), 0);
+  }
+
+  function closeCustomFieldModal() {
+    document.getElementById('customFieldModal').style.display = 'none';
+  }
+
+  function saveCustomField() {
+    const nameInput = document.getElementById('customFieldName');
+    const name = nameInput.value.trim();
+    const type = document.getElementById('customFieldType').value;
+
+    if (!name) {
+      alert('Please enter a field name.');
+      nameInput.focus();
+      return;
+    }
+    if (customFields.some(field => field.name.toLowerCase() === name.toLowerCase())) {
+      alert('A custom field with this name already exists. Choose a different name.');
+      nameInput.focus();
+      return;
+    }
+
+    const variable = makeVariableName(name);
+    if (!variable) {
+      alert('Please use a field name containing at least one letter or number.');
+      nameInput.focus();
+      return;
+    }
+
+    const field = {
+      id: `cf_${Date.now()}_${Math.random().toString(36).slice(2, 7)}`,
+      name,
+      type,
+      variable
+    };
+
+    customFields.push(field);
+    try {
+      saveCustomFields();
+    } catch (error) {
+      customFields.pop();
+      alert('The field could not be saved in this browser. Check whether local storage is available.');
+      return;
+    }
+
+    // If the user already has a saved custom template, append this field to it.
+    // Otherwise buildDefaultTemplate() will include all custom fields automatically.
+    const savedTemplate = localStorage.getItem('msgTemplate');
+    if (savedTemplate && !savedTemplate.includes(`{${field.variable}}`)) {
+      const line = getCustomFieldLine(field);
+      const hasSignoff = /\nYS\s*$/.test(savedTemplate);
+      const updatedTemplate = hasSignoff
+        ? savedTemplate.replace(/\nYS\s*$/, `\n${line}\n\nYS `)
+        : `${savedTemplate.replace(/\s*$/, '')}\n${line}\n`;
+      localStorage.setItem('msgTemplate', updatedTemplate);
+    }
+
+    renderCustomFields();
+    renderTemplateVariableChips();
+    closeCustomFieldModal();
+    updatePreview();
+    setStatus(`✅ Added “${name}” (${`{${variable}}`}).`, false);
+  }
+
+  function deleteCustomField(fieldId) {
+    const field = customFields.find(item => item.id === fieldId);
+    if (!field) return;
+    const token = `{${field.variable}}`;
+    const confirmation = `Delete the custom field "${field.name}"? This removes its saved definition, daily draft values, and variable from the saved message template. This cannot be undone.`;
+    if (!confirm(confirmation)) return;
+
+    customFields = customFields.filter(item => item.id !== fieldId);
+    saveCustomFields();
+
+    // Remove this field's variable from a customized template, including its standard generated line.
+    const savedTemplate = localStorage.getItem('msgTemplate');
+    if (savedTemplate) {
+      const generatedLine = getCustomFieldLine(field).trim();
+      const cleanedLines = savedTemplate.split('\n')
+        .filter(line => line.trim() !== generatedLine)
+        .map(line => line.split(token).join(''));
+      const cleanedTemplate = cleanedLines.join('\n').replace(/\n{3,}/g, '\n\n');
+      localStorage.setItem('msgTemplate', cleanedTemplate);
+    }
+
+    // Remove the deleted field from any date-specific drafts saved on this device.
+    Object.keys(localStorage).filter(key => key.startsWith(DAILY_DRAFT_PREFIX)).forEach(key => {
+      try {
+        const draft = JSON.parse(localStorage.getItem(key) || '{}');
+        delete draft[`customField_${fieldId}`];
+        localStorage.setItem(key, JSON.stringify(draft));
+      } catch (error) {
+        // Leave unreadable draft data untouched rather than risking unrelated data loss.
+      }
+    });
+
+    renderCustomFields();
+    renderTemplateVariableChips();
+    renderLayoutEditorLists();
+    updatePreview();
+    setStatus(`✅ Deleted custom field “${field.name}”.`, false);
+  }
+
+  function renderTemplateVariableChips() {
+    const container = document.getElementById('templateVariableChips');
+    if (!container) return;
+    container.replaceChildren();
+
+    const variables = [
+      ['Date', 'date'], ['Bed', 'tb'], ['Wake', 'wu'], ['THRT', 'thrt'],
+      ['Japa', 'japa'], ['Rounds', 'rounds'], ['Read', 'read'], ['Hear', 'hear'],
+      ['Study', 'study'], ['Wasted', 'wasted'], ['MC', 'mc'], ['MA', 'ma'],
+      ['Room', 'clean'], ['Seva', 'seva']
+    ];
+    variables.forEach(([label, variable]) => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = label;
+      chip.title = `{${variable}}`;
+      chip.addEventListener('click', () => insertVar(`{${variable}}`));
+      container.appendChild(chip);
+    });
+
+    customFields.forEach(field => {
+      const chip = document.createElement('button');
+      chip.type = 'button';
+      chip.className = 'chip';
+      chip.textContent = field.name;
+      chip.title = `{${field.variable}}`;
+      chip.setAttribute('aria-label', `${field.name}, variable {${field.variable}}`);
+      chip.addEventListener('click', () => insertVar(`{${field.variable}}`));
+      container.appendChild(chip);
+    });
+  }
 
   function updatePreview() {
     const map = {
@@ -1068,11 +1431,17 @@ document.getElementById('themeIcon').innerText = isDark ? "☀️" : "🌙";
         '{name}': currentUser.name || "Username"
     };
 
+    customFields.forEach(field => {
+      const input = document.getElementById(`customField_${field.id}`);
+      map[`{${field.variable}}`] = input ? input.value : '';
+    });
+
     let msg = getTemplate();
     for (const key in map) {
         msg = msg.split(key).join(map[key]);
     }
     document.getElementById('msgPreview').innerText = msg;
+    if (!restoringDailyDraft) saveDailyDraft(activeDraftDate || document.getElementById('dateInput').value);
     return msg;
   }
 
@@ -1117,8 +1486,6 @@ document.getElementById('themeIcon').innerText = isDark ? "☀️" : "🌙";
     
     // Save to LocalStorage
     if(phone) localStorage.setItem('sadhanaPhone', phone);
-    localStorage.setItem('sadhanaRounds', document.getElementById('roundsInput').value);
-    localStorage.setItem('sadhanaBooks', document.getElementById('booksInput').value);
 
     // Convert Study Time (HH:MM) to Minutes for Backend
     let studyMins = 0;
@@ -1224,12 +1591,299 @@ document.getElementById('themeIcon').innerText = isDark ? "☀️" : "🌙";
     }
   }
 
+  // --- DATE-SPECIFIC AUTOSAVE ---
+  function getLocalDateString(date = new Date()) {
+    const year = date.getFullYear();
+    const month = String(date.getMonth() + 1).padStart(2, '0');
+    const day = String(date.getDate()).padStart(2, '0');
+    return `${year}-${month}-${day}`;
+  }
+
+  const DAILY_INPUT_IDS = [
+    'tbInput', 'wuInput', 'drInput', 'thrtInput', 'wastedInput',
+    'japaInput', 'roundsInput', 'readInput', 'hearInput', 'mcInput',
+    'maInput', 'roomCleanInput', 'studyInput', 'cleanSevaInput',
+    'booksInput', 'reflectionsInput'
+  ];
+
+  function resetDailyInputs() {
+    const defaults = {
+      tbInput: '', wuInput: '', drInput: '0', thrtInput: '', wastedInput: '0',
+      japaInput: '', roundsInput: '', readInput: '0', hearInput: '0',
+      mcInput: true, maInput: true, roomCleanInput: true, studyInput: '',
+      cleanSevaInput: 'N', booksInput: '', reflectionsInput: ''
+    };
+    Object.entries(defaults).forEach(([id, value]) => {
+      const element = document.getElementById(id);
+      if (!element) return;
+      if (element.type === 'checkbox') element.checked = Boolean(value);
+      else element.value = value;
+    });
+    customFields.forEach(field => {
+      const input = document.getElementById(`customField_${field.id}`);
+      if (input) input.value = '';
+    });
+  }
+
+  function restoreDailyDraft(dateKey) {
+    restoringDailyDraft = true;
+    resetDailyInputs();
+    try {
+      const raw = localStorage.getItem(`${DAILY_DRAFT_PREFIX}${dateKey}`);
+      if (raw) {
+        const draft = JSON.parse(raw);
+        if (draft && typeof draft === 'object') {
+          DAILY_INPUT_IDS.forEach(id => {
+            if (!Object.prototype.hasOwnProperty.call(draft, id)) return;
+            const element = document.getElementById(id);
+            if (!element) return;
+            if (element.type === 'checkbox') element.checked = Boolean(draft[id]);
+            else element.value = draft[id] == null ? '' : String(draft[id]);
+          });
+          customFields.forEach(field => {
+            const input = document.getElementById(`customField_${field.id}`);
+            const key = `customField_${field.id}`;
+            if (input && Object.prototype.hasOwnProperty.call(draft, key)) {
+              input.value = draft[key] == null ? '' : String(draft[key]);
+            }
+          });
+        }
+      }
+    } catch (error) {
+      console.warn('Could not restore the daily draft:', error);
+    }
+    restoringDailyDraft = true; // caller enables autosave after restoration completes
+  }
+
+  function saveDailyDraft(dateKey) {
+    if (restoringDailyDraft || !dateKey) return;
+    const draft = {};
+    DAILY_INPUT_IDS.forEach(id => {
+      const element = document.getElementById(id);
+      if (!element) return;
+      draft[id] = element.type === 'checkbox' ? element.checked : element.value;
+    });
+    customFields.forEach(field => {
+      const input = document.getElementById(`customField_${field.id}`);
+      draft[`customField_${field.id}`] = input ? input.value : '';
+    });
+    try {
+      localStorage.setItem(`${DAILY_DRAFT_PREFIX}${dateKey}`, JSON.stringify(draft));
+    } catch (error) {
+      setStatus('Unable to autosave this entry in this browser.', false);
+    }
+  }
+
+  function handleEntryDateChange() {
+    const selectedDate = document.getElementById('dateInput').value || getLocalDateString();
+    if (activeDraftDate && activeDraftDate !== selectedDate) saveDailyDraft(activeDraftDate);
+    activeDraftDate = selectedDate;
+    restoreDailyDraft(selectedDate);
+    restoringDailyDraft = false;
+    updatePreview();
+  }
+
+  window.addEventListener('pagehide', () => {
+    if (!restoringDailyDraft) saveDailyDraft(activeDraftDate || document.getElementById('dateInput').value);
+  });
+
+  // --- SECTION LAYOUT CUSTOMIZATION ---
+  function getCurrentLayoutOrder() {
+    return Array.from(document.querySelectorAll('#layoutSections > [data-layout-section]'))
+      .map(section => section.dataset.layoutSection);
+  }
+
+  function applyLayoutOrder(order) {
+    const container = document.getElementById('layoutSections');
+    if (!container) return;
+    const sections = new Map(Array.from(container.querySelectorAll(':scope > [data-layout-section]'))
+      .map(section => [section.dataset.layoutSection, section]));
+    const finalOrder = [];
+    (Array.isArray(order) ? order : []).forEach(key => {
+      if (sections.has(key) && !finalOrder.includes(key)) finalOrder.push(key);
+    });
+    sections.forEach((_, key) => { if (!finalOrder.includes(key)) finalOrder.push(key); });
+    finalOrder.forEach(key => container.appendChild(sections.get(key)));
+  }
+
+  function applySavedLayout() {
+    try {
+      const saved = JSON.parse(localStorage.getItem(LAYOUT_STORAGE_KEY) || 'null');
+      applyLayoutOrder(Array.isArray(saved) ? saved : DEFAULT_LAYOUT_ORDER);
+    } catch (error) {
+      applyLayoutOrder(DEFAULT_LAYOUT_ORDER);
+    }
+  }
+
+  function openLayoutEditor() {
+    pendingLayoutOrder = getCurrentLayoutOrder();
+    renderLayoutEditorLists();
+    document.getElementById('layoutModal').style.display = 'flex';
+  }
+
+  function closeLayoutEditor() {
+    document.getElementById('layoutModal').style.display = 'none';
+  }
+
+  function renderLayoutEditorLists() {
+    const sectionList = document.getElementById('layoutSectionList');
+    const fieldList = document.getElementById('layoutCustomFieldsList');
+    if (!sectionList || !fieldList) return;
+    sectionList.replaceChildren();
+    fieldList.replaceChildren();
+
+    const sectionMap = new Map(Array.from(document.querySelectorAll('#layoutSections > [data-layout-section]'))
+      .map(section => [section.dataset.layoutSection, section.dataset.layoutLabel || section.dataset.layoutSection]));
+    pendingLayoutOrder = pendingLayoutOrder.filter(key => sectionMap.has(key));
+    sectionMap.forEach((_, key) => { if (!pendingLayoutOrder.includes(key)) pendingLayoutOrder.push(key); });
+
+    pendingLayoutOrder.forEach((key, index) => {
+      const row = document.createElement('div');
+      row.className = 'layout-row';
+      row.draggable = true;
+      row.dataset.sectionId = key;
+
+      const handle = document.createElement('span');
+      handle.className = 'layout-drag-handle';
+      handle.textContent = '⠿';
+      handle.title = 'Drag to reorder';
+      handle.setAttribute('aria-hidden', 'true');
+
+      const name = document.createElement('span');
+      name.className = 'layout-row-name';
+      name.textContent = sectionMap.get(key);
+
+      const orderActions = document.createElement('div');
+      orderActions.className = 'layout-order-actions';
+      const up = document.createElement('button');
+      up.type = 'button'; up.className = 'layout-order-btn'; up.textContent = '↑';
+      up.title = 'Move up'; up.setAttribute('aria-label', `Move ${sectionMap.get(key)} up`);
+      up.disabled = index === 0;
+      up.addEventListener('click', () => movePendingSection(index, -1));
+      const down = document.createElement('button');
+      down.type = 'button'; down.className = 'layout-order-btn'; down.textContent = '↓';
+      down.title = 'Move down'; down.setAttribute('aria-label', `Move ${sectionMap.get(key)} down`);
+      down.disabled = index === pendingLayoutOrder.length - 1;
+      down.addEventListener('click', () => movePendingSection(index, 1));
+      orderActions.append(up, down);
+      row.append(handle, name, orderActions);
+
+      row.addEventListener('dragstart', event => {
+        row.classList.add('dragging');
+        event.dataTransfer.setData('text/plain', key);
+        event.dataTransfer.effectAllowed = 'move';
+      });
+      row.addEventListener('dragend', () => row.classList.remove('dragging'));
+      row.addEventListener('dragover', event => event.preventDefault());
+      row.addEventListener('drop', event => {
+        event.preventDefault();
+        const draggedKey = event.dataTransfer.getData('text/plain');
+        if (!draggedKey || draggedKey === key) return;
+        const from = pendingLayoutOrder.indexOf(draggedKey);
+        const to = pendingLayoutOrder.indexOf(key);
+        if (from < 0 || to < 0) return;
+        pendingLayoutOrder.splice(from, 1);
+        pendingLayoutOrder.splice(to, 0, draggedKey);
+        renderLayoutEditorLists();
+      });
+      sectionList.appendChild(row);
+    });
+
+    if (!customFields.length) {
+      const empty = document.createElement('div');
+      empty.className = 'layout-empty';
+      empty.textContent = 'No custom fields yet.';
+      fieldList.appendChild(empty);
+    } else {
+      customFields.forEach(field => {
+        const row = document.createElement('div');
+        row.className = 'layout-custom-field-row';
+        const copy = document.createElement('div');
+        copy.className = 'layout-custom-field-copy';
+        const name = document.createElement('div');
+        name.className = 'layout-custom-field-name';
+        name.textContent = field.name;
+        const variable = document.createElement('div');
+        variable.className = 'layout-custom-field-variable';
+        variable.textContent = `{${field.variable}}`;
+        copy.append(name, variable);
+        const deleteButton = document.createElement('button');
+        deleteButton.type = 'button';
+        deleteButton.className = 'delete-custom-field-btn';
+        deleteButton.textContent = 'Delete';
+        deleteButton.addEventListener('click', () => deleteCustomField(field.id));
+        row.append(copy, deleteButton);
+        fieldList.appendChild(row);
+      });
+    }
+  }
+
+  function movePendingSection(index, direction) {
+    const target = index + direction;
+    if (target < 0 || target >= pendingLayoutOrder.length) return;
+    [pendingLayoutOrder[index], pendingLayoutOrder[target]] = [pendingLayoutOrder[target], pendingLayoutOrder[index]];
+    renderLayoutEditorLists();
+  }
+
+  function saveLayout() {
+    applyLayoutOrder(pendingLayoutOrder);
+    localStorage.setItem(LAYOUT_STORAGE_KEY, JSON.stringify(getCurrentLayoutOrder()));
+    closeLayoutEditor();
+  }
+
+  function resetLayout() {
+    if (!confirm('Reset the sections to their original order? Custom fields and message template will remain.')) return;
+    localStorage.removeItem(LAYOUT_STORAGE_KEY);
+    pendingLayoutOrder = [...DEFAULT_LAYOUT_ORDER];
+    applyLayoutOrder(DEFAULT_LAYOUT_ORDER);
+    renderLayoutEditorLists();
+  }
+
   // --- EDITOR UTILS ---
-  function openEditor() { document.getElementById('editorModal').style.display = 'flex'; document.getElementById('templateEditor').value = getTemplate(); }
+  function openEditor() {
+    renderTemplateVariableChips();
+    document.getElementById('templateEditor').value = getTemplate();
+    document.getElementById('editorModal').style.display = 'flex';
+  }
   function closeEditor() { document.getElementById('editorModal').style.display = 'none'; }
-  function saveTemplate() { localStorage.setItem('msgTemplate', document.getElementById('templateEditor').value); closeEditor(); updatePreview(); }
-  function resetTemplate() { if(confirm("Reset to default format?")) { localStorage.removeItem('msgTemplate'); document.getElementById('templateEditor').value = DEFAULT_TEMPLATE; } }
-  function insertVar(v) { const el = document.getElementById('templateEditor'); const start = el.selectionStart; el.value = el.value.substring(0, start) + v + el.value.substring(el.selectionEnd); el.focus(); }
+  function saveTemplate() {
+    localStorage.setItem('msgTemplate', document.getElementById('templateEditor').value);
+    closeEditor();
+    updatePreview();
+  }
+  function resetTemplate() {
+    if (confirm("Reset the message to the default format? Your custom fields will remain and will be included.")) {
+      localStorage.removeItem('msgTemplate');
+      document.getElementById('templateEditor').value = buildDefaultTemplate();
+      updatePreview();
+    }
+  }
+  function insertVar(v) {
+    const el = document.getElementById('templateEditor');
+    const start = el.selectionStart;
+    const end = el.selectionEnd;
+    el.value = el.value.substring(0, start) + v + el.value.substring(end);
+    el.focus();
+    el.selectionStart = el.selectionEnd = start + v.length;
+  }
+
+  // Close modals by clicking their backdrop or pressing Escape.
+  document.getElementById('customFieldModal').addEventListener('click', event => {
+    if (event.target.id === 'customFieldModal') closeCustomFieldModal();
+  });
+  document.getElementById('layoutModal').addEventListener('click', event => {
+    if (event.target.id === 'layoutModal') closeLayoutEditor();
+  });
+  document.getElementById('customFieldName').addEventListener('keydown', event => {
+    if (event.key === 'Enter') saveCustomField();
+  });
+  document.addEventListener('keydown', event => {
+    if (event.key === 'Escape') {
+      closeCustomFieldModal();
+      closeEditor();
+      closeLayoutEditor();
+    }
+  });
 
 const tb=document.getElementById("tbInput");
 const tbFloat=document.getElementById("tbFloat");
