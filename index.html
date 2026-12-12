@@ -1560,8 +1560,9 @@ YS `;
     }).join('\n');
   }
 
-  // Sleep duration uses yesterday's saved To Bed time and today's Wake Up time.
-  // Fine adjustment is stored per selected date and always changes in 5-minute steps.
+  // Keep only the latest uploaded day's To Bed time and calculated sleep baseline.
+  // This rolling record is enough for the next day's calculation.
+  const LATEST_UPLOADED_SLEEP_KEY = 'sadhanaLatestUploadedSleep';
   const SLEEP_ADJUSTMENT_KEY = 'sadhanaSleepAdjustment:';
   let sleepDurationAdjustment = 0;
 
@@ -1579,18 +1580,56 @@ YS `;
     return hours * 60 + minutes;
   }
 
+  function getLatestUploadedSleepRecord() {
+    try {
+      const record = JSON.parse(localStorage.getItem(LATEST_UPLOADED_SLEEP_KEY) || 'null');
+      return record && typeof record === 'object' ? record : null;
+    } catch (error) {
+      return null;
+    }
+  }
+
   function getSleepBaseMinutes() {
     const dateKey = document.getElementById('dateInput').value;
     if (!dateKey) return null;
-    let yesterday = null;
-    try {
-      yesterday = JSON.parse(localStorage.getItem(DAILY_DRAFT_PREFIX + getPreviousDateKey(dateKey)) || 'null');
-    } catch (error) {}
-    if (!yesterday || typeof yesterday !== 'object') return null;
-    const bed = timeToMinutes(yesterday.tbInput);
     const wake = timeToMinutes(document.getElementById('wuInput').value);
-    if (bed === null || wake === null) return null;
+    if (wake === null) return null;
+
+    const latest = getLatestUploadedSleepRecord();
+    if (latest && latest.date === dateKey && Number.isFinite(Number(latest.sleepBaseMinutes))) {
+      return Number(latest.sleepBaseMinutes);
+    }
+
+    let bedValue = '';
+    if (latest && latest.date === getPreviousDateKey(dateKey)) {
+      bedValue = latest.tb || '';
+    } else {
+      // Backward-compatible fallback for yesterday's autosaved entry.
+      try {
+        const yesterday = JSON.parse(localStorage.getItem(DAILY_DRAFT_PREFIX + getPreviousDateKey(dateKey)) || 'null');
+        bedValue = yesterday && yesterday.tbInput ? yesterday.tbInput : '';
+      } catch (error) {}
+    }
+
+    const bed = timeToMinutes(bedValue);
+    if (bed === null) return null;
     return 1440 - bed + wake;
+  }
+
+  function saveLatestUploadedSleepRecord(payload) {
+    if (!payload || !payload.date || !payload.tobed) return;
+    const existing = getLatestUploadedSleepRecord();
+    if (existing && existing.date && existing.date > payload.date) return;
+    const record = {
+      date: payload.date,
+      tb: payload.tobed,
+      sleepBaseMinutes: getSleepBaseMinutes()
+    };
+    try {
+      localStorage.setItem(LATEST_UPLOADED_SLEEP_KEY, JSON.stringify(record));
+    } catch (error) {
+      console.warn('Could not save the latest To Bed time locally:', error);
+    }
   }
 
   function getSleepDurationMinutes() {
@@ -1621,7 +1660,7 @@ YS `;
     const duration = getSleepDurationMinutes();
     if (display) display.textContent = formatSleepDuration(duration);
     if (note) note.textContent = duration === null
-      ? 'Requires a saved entry for ' + getPreviousDateKey(dateKey) + ' with To Bed time and today’s Wake Up time.'
+      ? 'Works if you had filled yesterday’s data and entered today’s Wake Up time.'
       : 'Calculated from yesterday’s To Bed and today’s Wake Up. Adjust for the actual time you fell asleep.';
     return duration;
   }
@@ -1780,7 +1819,13 @@ YS `;
         const statusEl = document.getElementById('status');
         statusEl.innerText = data.message;
         statusEl.style.color = color;
-        return data.status === "success";
+        const uploadSucceeded = data.status === "success";
+        if (uploadSucceeded) {
+            saveLatestUploadedSleepRecord(payload);
+            updateSleepDuration();
+            updatePreview();
+        }
+        return uploadSucceeded;
     })
     .catch(err => {
         setStatus("Error: " + err);
