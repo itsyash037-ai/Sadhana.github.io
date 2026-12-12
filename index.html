@@ -1718,7 +1718,7 @@ YS `;
     if (display) display.textContent = formatSleepDuration(duration);
     if (note) note.textContent = duration === null
       ? 'Works if you had filled yesterday’s data.'
-      : 'Calculated from yesterday’s To Bed and today’s Wake Up. Adjust for the actual time you fell asleep.';
+      : 'from yestds to bed';
     return duration;
   }
 
