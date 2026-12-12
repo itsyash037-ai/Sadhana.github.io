@@ -448,6 +448,13 @@ input[type="date"], input[type="time"]{ letter-spacing:.3px; }
 
 .full-card{ margin-bottom:12px; }
 
+/* Sleep duration controls */
+.sleep-duration-control{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.sleep-adjust-btn{width:42px;height:38px;border:1px solid var(--border);border-radius:12px;background:var(--input);color:var(--primary);font-size:23px;font-weight:600;cursor:pointer;line-height:1}
+.sleep-adjust-btn:active{transform:scale(.94)}
+#sleepDurationDisplay{flex:1;text-align:center;font-size:18px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
+.sleep-duration-note{display:block;margin-top:9px;color:var(--text-soft);font-size:10.5px;line-height:1.5}
+
 /*=====================================================
             TOGGLE ROW / SWITCH
 =====================================================*/
@@ -848,6 +855,15 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
         <div class="grid-2">
             <div class="field-card" data-built-in-field="tb"><label>To Bed</label><input type="time" id="tbInput" onchange="updatePreview()" required></div>
             <div class="field-card" data-built-in-field="wu"><label>Wake Up</label><input type="time" id="wuInput" onchange="updatePreview()" required></div>
+        <div class="field-card full-card" data-built-in-field="sleep">
+          <label>Sleep Duration</label>
+          <div class="sleep-duration-control">
+            <button type="button" class="sleep-adjust-btn" onclick="adjustSleepDuration(-5)" aria-label="Decrease sleep duration by 5 minutes">−</button>
+            <output id="sleepDurationDisplay" aria-live="polite">—</output>
+            <button type="button" class="sleep-adjust-btn" onclick="adjustSleepDuration(5)" aria-label="Increase sleep duration by 5 minutes">+</button>
+          </div>
+          <small class="sleep-duration-note" id="sleepDurationNote">Calculated from yesterday’s To Bed and today’s Wake Up.</small>
+        </div>
         </div>
         <div class="grid-2">
             <div class="field-card" data-built-in-field="dr"><label>Day Rest (min)</label><input type="number" id="drInput" value="0" oninput="updatePreview()" required></div>
@@ -1057,6 +1073,7 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
 
 to bed : {tb} 
 wake up : {wu} 
+sleep : {sleep}
 day rest : {dr} min 
 THRT : {thrt}
 Chanting : {rounds} rounds {japa} 
@@ -1091,6 +1108,7 @@ YS `;
   const BUILT_IN_FIELDS = [
     { id: 'tb', label: 'To Bed', variable: 'tb' },
     { id: 'wu', label: 'Wake Up', variable: 'wu' },
+    { id: 'sleep', label: 'Sleep Duration', variable: 'sleep' },
     { id: 'dr', label: 'Day Rest (min)', variable: 'dr' },
     { id: 'thrt', label: 'THRT (Time)', variable: 'thrt' },
     { id: 'wasted', label: 'Time Wasted (min)', variable: 'wasted' },
@@ -1107,7 +1125,7 @@ YS `;
     { id: 'reflections', label: 'Reflections', variable: 'reflections' }
   ];
   const RESERVED_VARIABLES = new Set([
-    'date', 'tb', 'wu', 'thrt', 'japa', 'rounds', 'dr', 'wasted', 'read', 'hear',
+    'date', 'tb', 'wu', 'sleep', 'thrt', 'japa', 'rounds', 'dr', 'wasted', 'read', 'hear',
     'study', 'books', 'mc', 'ma', 'clean', 'reflections', 'name', 'seva'
   ]);
 
@@ -1145,6 +1163,7 @@ YS `;
     renderTemplateVariableChips();
     restoreDailyDraft(today);
     restoringDailyDraft = false;
+    updateSleepDuration();
     updatePreview();
   };
 
@@ -1497,7 +1516,7 @@ YS `;
     container.replaceChildren();
 
     const variables = [
-      ['Date', 'date', null], ['Bed', 'tb', 'tb'], ['Wake', 'wu', 'wu'], ['THRT', 'thrt', 'thrt'],
+      ['Date', 'date', null], ['Bed', 'tb', 'tb'], ['Wake', 'wu', 'wu'], ['Sleep', 'sleep', 'sleep'], ['THRT', 'thrt', 'thrt'],
       ['Japa', 'japa', 'japa'], ['Rounds', 'rounds', 'rounds'], ['Read', 'read', 'read'], ['Hear', 'hear', 'hear'],
       ['Study', 'study', 'study'], ['Wasted', 'wasted', 'wasted'], ['MC', 'mc', 'mc'], ['MA', 'ma', 'ma'],
       ['Room', 'clean', 'clean'], ['Seva', 'seva', 'seva']
@@ -1541,11 +1560,97 @@ YS `;
     }).join('\n');
   }
 
+  // Sleep duration uses yesterday's saved To Bed time and today's Wake Up time.
+  // Fine adjustment is stored per selected date and always changes in 5-minute steps.
+  const SLEEP_ADJUSTMENT_KEY = 'sadhanaSleepAdjustment:';
+  let sleepDurationAdjustment = 0;
+
+  function getPreviousDateKey(dateKey) {
+    if (!dateKey) return '';
+    const [year, month, day] = dateKey.split('-').map(Number);
+    const previous = new Date(year, month - 1, day);
+    previous.setDate(previous.getDate() - 1);
+    return getLocalDateString(previous);
+  }
+
+  function timeToMinutes(value) {
+    if (!/^([01]\\d|2[0-3]):[0-5]\\d$/.test(value || '')) return null;
+    const [hours, minutes] = value.split(':').map(Number);
+    return hours * 60 + minutes;
+  }
+
+  function getSleepBaseMinutes() {
+    const dateKey = document.getElementById('dateInput').value;
+    if (!dateKey) return null;
+    let yesterday = null;
+    try {
+      yesterday = JSON.parse(localStorage.getItem(DAILY_DRAFT_PREFIX + getPreviousDateKey(dateKey)) || 'null');
+    } catch (error) {}
+    if (!yesterday || typeof yesterday !== 'object') return null;
+    const bed = timeToMinutes(yesterday.tbInput);
+    const wake = timeToMinutes(document.getElementById('wuInput').value);
+    if (bed === null || wake === null) return null;
+    return 1440 - bed + wake;
+  }
+
+  function getSleepDurationMinutes() {
+    const base = getSleepBaseMinutes();
+    return base === null ? null : Math.max(0, base + sleepDurationAdjustment);
+  }
+
+  function formatSleepDuration(minutes) {
+    if (minutes === null || !Number.isFinite(minutes) || minutes < 0) return '—';
+    return Math.floor(minutes / 60) + ' hr ' + String(minutes % 60).padStart(2, '0') + ' min';
+  }
+
+  function getSleepDurationText() {
+    const duration = getSleepDurationMinutes();
+    return duration === null ? '' : formatSleepDuration(duration);
+  }
+
+  function updateSleepDuration() {
+    const dateKey = document.getElementById('dateInput').value;
+    const display = document.getElementById('sleepDurationDisplay');
+    const note = document.getElementById('sleepDurationNote');
+    try {
+      const stored = localStorage.getItem(SLEEP_ADJUSTMENT_KEY + dateKey);
+      sleepDurationAdjustment = stored === null ? 0 : (Number(stored) || 0);
+    } catch (error) {
+      sleepDurationAdjustment = 0;
+    }
+    const duration = getSleepDurationMinutes();
+    if (display) display.textContent = formatSleepDuration(duration);
+    if (note) note.textContent = duration === null
+      ? 'Requires a saved entry for ' + getPreviousDateKey(dateKey) + ' with To Bed time and today’s Wake Up time.'
+      : 'Calculated from yesterday’s To Bed and today’s Wake Up. Adjust for the actual time you fell asleep.';
+    return duration;
+  }
+
+  function adjustSleepDuration(change) {
+    if (change !== 5 && change !== -5) return;
+    const base = getSleepBaseMinutes();
+    if (base === null) {
+      updateSleepDuration();
+      return;
+    }
+    sleepDurationAdjustment = Math.max(0, base + sleepDurationAdjustment + change) - base;
+    const dateKey = document.getElementById('dateInput').value;
+    try {
+      localStorage.setItem(SLEEP_ADJUSTMENT_KEY + dateKey, String(sleepDurationAdjustment));
+    } catch (error) {
+      console.warn('Could not save sleep-duration adjustment:', error);
+    }
+    updateSleepDuration();
+    updatePreview();
+  }
+
   function updatePreview() {
+    updateSleepDuration();
     const map = {
         '{date}': formatDate(document.getElementById('dateInput').value),
         '{tb}': formatTime12(document.getElementById('tbInput').value),
         '{wu}': formatTime12(document.getElementById('wuInput').value),
+        '{sleep}': getSleepDurationText(),
         '{thrt}': formatTime12(document.getElementById('thrtInput').value),
         '{japa}': formatTime12(document.getElementById('japaInput').value),
         
@@ -1820,6 +1925,7 @@ YS `;
     activeDraftDate = selectedDate;
     restoreDailyDraft(selectedDate);
     restoringDailyDraft = false;
+    updateSleepDuration();
     updatePreview();
   }
 
@@ -2136,6 +2242,10 @@ window.addEventListener("scroll",()=>{
 tb.addEventListener("input",()=>{
     tbFloatInput.value=tb.value;
 });
+  document.getElementById('wuInput').addEventListener('input', () => {
+    updateSleepDuration();
+    updatePreview();
+  });
 
 tbFloatInput.addEventListener("input",()=>{
     tb.value=tbFloatInput.value;
