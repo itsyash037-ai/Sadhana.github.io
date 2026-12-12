@@ -448,12 +448,62 @@ input[type="date"], input[type="time"]{ letter-spacing:.3px; }
 
 .full-card{ margin-bottom:12px; }
 
-/* Sleep duration controls */
-.sleep-duration-control{display:flex;align-items:center;justify-content:space-between;gap:12px}
-.sleep-adjust-btn{width:42px;height:38px;border:1px solid var(--border);border-radius:12px;background:var(--input);color:var(--primary);font-size:23px;font-weight:600;cursor:pointer;line-height:1}
-.sleep-adjust-btn:active{transform:scale(.94)}
-#sleepDurationDisplay{flex:1;text-align:center;font-size:18px;font-weight:700;color:var(--text);font-variant-numeric:tabular-nums}
-.sleep-duration-note{display:block;margin-top:9px;color:var(--text-soft);font-size:10.5px;line-height:1.5}
+/* Sleep duration summary card */
+.sleep-summary-card{
+  grid-column:1 / -1;
+  position:relative;
+  display:flex;
+  align-items:center;
+  justify-content:space-between;
+  gap:14px;
+  margin-top:2px;
+  padding:14px 15px;
+  border:1px solid var(--border);
+  border-radius:18px;
+  background:linear-gradient(115deg, var(--surface), var(--input));
+  overflow:hidden;
+}
+.sleep-summary-card:before{
+  content:"";
+  position:absolute;
+  left:0;top:12px;bottom:12px;
+  width:3px;border-radius:0 4px 4px 0;
+  background:var(--primary);
+}
+.sleep-summary-info{min-width:0;display:flex;align-items:center;gap:11px}
+.sleep-summary-icon{
+  width:40px;height:40px;flex:0 0 40px;
+  display:grid;place-items:center;
+  border-radius:13px;
+  color:var(--primary);
+  background:var(--input);
+}
+.sleep-summary-icon svg{width:21px;height:21px}
+.sleep-summary-copy{min-width:0}
+.sleep-summary-title{font-size:12px;font-weight:700;color:var(--text);letter-spacing:.01em}
+.sleep-summary-note{display:block;margin-top:4px;font-size:10px;line-height:1.4;color:var(--text-soft)}
+.sleep-duration-control{display:flex;align-items:center;gap:7px;flex:0 0 auto}
+.sleep-adjust-btn{
+  width:30px;height:30px;display:grid;place-items:center;
+  border:1px solid var(--border);border-radius:10px;
+  background:var(--surface);color:var(--primary);
+  font-size:19px;font-weight:600;cursor:pointer;line-height:1;
+  transition:transform .15s ease,background .15s ease;
+}
+.sleep-adjust-btn:active{transform:scale(.92)}
+#sleepDurationDisplay{
+  min-width:76px;text-align:center;
+  font-size:17px;font-weight:800;letter-spacing:-.03em;
+  color:var(--text);font-variant-numeric:tabular-nums;
+}
+@media(max-width:380px){
+  .sleep-summary-card{padding:12px 11px;gap:8px}
+  .sleep-summary-info{gap:8px}
+  .sleep-summary-icon{width:34px;height:34px;flex-basis:34px}
+  .sleep-summary-note{font-size:9px}
+  #sleepDurationDisplay{min-width:66px;font-size:15px}
+  .sleep-adjust-btn{width:27px;height:28px}
+}
 
 /*=====================================================
             TOGGLE ROW / SWITCH
@@ -855,14 +905,22 @@ textarea{ resize:none; min-height:110px; line-height:1.65; }
         <div class="grid-2">
             <div class="field-card" data-built-in-field="tb"><label>To Bed</label><input type="time" id="tbInput" onchange="updatePreview()" required></div>
             <div class="field-card" data-built-in-field="wu"><label>Wake Up</label><input type="time" id="wuInput" onchange="updatePreview()" required></div>
-        <div class="field-card full-card" data-built-in-field="sleep">
-          <label>Sleep Duration</label>
+        </div>
+        <div class="sleep-summary-card" data-built-in-field="sleep">
+          <div class="sleep-summary-info">
+            <div class="sleep-summary-icon" aria-hidden="true">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M20.2 15.4A8.5 8.5 0 0 1 8.6 3.8 8.5 8.5 0 1 0 20.2 15.4Z"/><path d="m16.5 4 .6 1.4 1.4.6-1.4.6-.6 1.4-.6-1.4-1.4-.6 1.4-.6.6-1.4Z"/></svg>
+            </div>
+            <div class="sleep-summary-copy">
+              <div class="sleep-summary-title">Sleep Duration</div>
+              <small class="sleep-summary-note" id="sleepDurationNote">Works if you had filled yesterday’s data.</small>
+            </div>
+          </div>
           <div class="sleep-duration-control">
             <button type="button" class="sleep-adjust-btn" onclick="adjustSleepDuration(-5)" aria-label="Decrease sleep duration by 5 minutes">−</button>
             <output id="sleepDurationDisplay" aria-live="polite">—</output>
             <button type="button" class="sleep-adjust-btn" onclick="adjustSleepDuration(5)" aria-label="Increase sleep duration by 5 minutes">+</button>
           </div>
-          <small class="sleep-duration-note" id="sleepDurationNote">Calculated from yesterday’s To Bed and today’s Wake Up.</small>
         </div>
         </div>
         <div class="grid-2">
