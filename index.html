@@ -1621,8 +1621,7 @@ YS `;
     const duration = getSleepDurationMinutes();
     if (display) display.textContent = formatSleepDuration(duration);
     if (note) note.textContent = duration === null
-      ? 'Requires a saved entry for ' + getPreviousDateKey(dateKey) + ' with To Bed time and today’s Wake Up time.'
-      : 'Calculated from yesterday’s To Bed and today’s Wake Up. Adjust for the actual time you fell asleep.';
+      ? 'Requires a saved entry for ' + getPreviousDateKey(dateKey);
     return duration;
   }
 
